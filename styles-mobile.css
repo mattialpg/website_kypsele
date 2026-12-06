@@ -4,8 +4,9 @@
 /* ===== Mobile shared layout ===== */
 
 :root {
-    --page-gutter: 20px;
+    --page-gutter: clamp(20px, 3.3vw, 22px);
     --section-spacing: 40px;
+    --mobile-section-intro-gap: 32px;
     --mobile-grid-gap: 10px;
     --mobile-card-radius: 10px;
     --mobileSubtitle-fontSize: 1.1rem;
@@ -148,7 +149,10 @@ main > .hero {
   }
 
 .expertise-layout > .section-intro {
-    margin-bottom: 48px;
+    width: calc(100% - 6px);
+    margin-left: 6px;
+    margin-right: 0;
+    margin-bottom: var(--mobile-section-intro-gap);
   }
 
 .expertise-layout > .section-intro .expertise-subheading {
@@ -196,7 +200,10 @@ main > .hero {
   }
 
 .innovation-layout > .section-intro {
-    margin-bottom: 48px;
+    width: calc(100% - 6px);
+    margin-left: 6px;
+    margin-right: 0;
+    margin-bottom: var(--mobile-section-intro-gap);
   }
 
 .partner-grid {
@@ -239,7 +246,7 @@ main > .hero {
   }
 
 .innovation-card-subtitle {
-    margin-top: 8px;
+    margin-top: 12px;
     font-size: var(--cardSubtitle-fontSize);
     line-height: 1.4;
   }
@@ -249,7 +256,7 @@ main > .hero {
   }
 
 .innovation-row h3 {
-    margin: 0 0 8px;
+    margin: 0;
   }
 
 .innovation-row p {
@@ -259,7 +266,6 @@ main > .hero {
 /* ===== Mobile projects ===== */
 
 .projects-carousel {
-    width: 100%;
     margin: 20px 0 0;
     padding: 0;
   }
@@ -574,10 +580,6 @@ main > .hero {
 }
 
 @media (max-width: 680px) {
-  :root {
-    --page-gutter: 22px;
-  }
-
   .footer-bottom {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -611,14 +613,6 @@ main > .hero {
 
   .footer-legal p {
     text-align: left;
-  }
-
-  .expertise-layout > .section-intro {
-    margin-bottom: 28px;
-  }
-
-  .innovation-layout > .section-intro {
-    margin-bottom: 28px;
   }
 
   .expertise-layout > .section-intro .expertise-subheading {
@@ -710,7 +704,6 @@ main > .hero {
 /* ===== Small mobile projects ===== */
 
 .projects-carousel {
-    width: 100%;
     padding: 0;
   }
 
