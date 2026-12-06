@@ -12,7 +12,7 @@
   --borderColor-default: rgba(255, 255, 255, 0.11);
   --borderColor-muted: rgba(255, 255, 255, 0.11);
   --cardBorderColor-default: #0a2540;
-  --cardRadius-default: 12px;
+  --cardRadius-default: 16px;
   --accentColor-default: oklch(70% 0.06 236);
   --accentColor-amber: #ffbf3f;
   --accentIcon-filter: brightness(0) saturate(100%) invert(82%) sepia(20%) saturate(1014%) hue-rotate(170deg) brightness(104%) contrast(90%);
@@ -843,7 +843,7 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--cardRadius-default);
   background: transparent;
   cursor: pointer;
   transition: flex-basis 300ms ease-out, width 300ms ease-out;
@@ -874,7 +874,7 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   position: absolute;
   inset: 0;
   border: 2px solid var(--accentColor-default);
-  border-radius: 2px;
+  border-radius: var(--cardRadius-default);
   pointer-events: none;
 }
 
@@ -1078,7 +1078,7 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   min-height: 0;
   padding: clamp(30px, 3vh, 48px) var(--footer-inline-gutter) 0;
   overflow: visible;
-  border-radius: 6px;
+  border-radius: var(--cardRadius-default);
   background: transparent;
   color: #f0f0ec;
 }
@@ -1319,7 +1319,7 @@ body.is-contact-open {
   padding: clamp(28px, 4vw, 44px);
   overflow-y: auto;
   border: 1px solid var(--borderColor-default);
-  border-radius: 20px;
+  border-radius: var(--cardRadius-default);
   background: var(--bgColor-inset);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
   scrollbar-width: none;
@@ -1391,7 +1391,7 @@ body.is-contact-open {
   margin-top: 34px;
   padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--borderColor-muted);
-  border-radius: 16px;
+  border-radius: var(--cardRadius-default);
   background: color-mix(in oklch, var(--bgColor-default) 54%, transparent);
 }
 
@@ -1441,7 +1441,7 @@ body.is-contact-open {
 .contact-field textarea {
   width: 100%;
   border: 1px solid var(--borderColor-muted);
-  border-radius: 10px;
+  border-radius: var(--cardRadius-default);
   outline: none;
   background: color-mix(in oklch, var(--bgColor-inset) 82%, white 4%);
   color: var(--fgColor-default);
@@ -1481,7 +1481,7 @@ body.is-contact-open {
   min-height: 50px;
   margin-top: 4px;
   border: 1px solid var(--accentColor-default);
-  border-radius: 10px;
+  border-radius: var(--cardRadius-default);
   background: var(--accentColor-default);
   color: var(--bgColor-default);
   font: inherit;
@@ -1637,10 +1637,7 @@ main .impact-points {
     min-width: 0;
   }
 
-}
-
-/* Header and navigation */
-@media (min-width: 980px) and (min-height: 600px) {
+  /* Header and navigation */
   .navigation-rail {
     position: fixed;
     top: 0;
@@ -2108,7 +2105,7 @@ main .impact-points {
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--borderColor-default);
-    border-radius: 12px;
+    border-radius: var(--cardRadius-default);
     background: rgba(8, 12, 18, 0.55);
     isolation: isolate;
     pointer-events: none;
@@ -2370,7 +2367,6 @@ main .impact-points {
 
 .impact-description,
 .impact-points {
-  color: #d7e0e6;
   font-size: clamp(0.9rem, 1.15vw, 1.125rem);
   line-height: 1.45;
 }
@@ -2527,32 +2523,5 @@ main .impact-points {
 
   #approach .impact-row:last-child .impact-media::after {
     background: linear-gradient(180deg, var(--impact-bg), transparent 25%);
-  }
-}
-
-@media (min-width: 980px) and (min-height: 600px) {
-  .card,
-  .card--expertise-item,
-  .projects-slide-viewport,
-  .projects-rail,
-  .projects-thumbnail,
-  .projects-thumbnail.is-active::after,
-  .innovation-row,
-  .innovation-visual,
-  .footer-content,
-  .contact-panel,
-  .contact-panel-form-card,
-  .contact-field input,
-  .contact-field textarea,
-  .contact-submit {
-    border-radius: var(--cardRadius-default);
-  }
-
-  .projects-slide-image {
-    border-radius: var(--cardRadius-default) var(--cardRadius-default) 0 0;
-  }
-
-  .projects-slide-bar {
-    border-radius: 0 0 var(--cardRadius-default) var(--cardRadius-default);
   }
 }
