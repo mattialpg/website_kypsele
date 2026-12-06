@@ -1,8 +1,51 @@
 const header = document.getElementById("header");
+const heroTitle = document.querySelector(".hero-title");
+const heroSubheading = document.querySelector(".hero-subheading");
+const heroVisual = document.querySelector(".hero-visual");
+const heroImageContainer = heroVisual?.querySelector(".hero-image-container");
+const heroImage = heroImageContainer?.querySelector(".hero-fg");
 const footer = document.getElementById("about");
 const footerPlaceholder = document.querySelector(".footer-placeholder");
 const footerCta = document.querySelector(".footer-cta");
 const footerCtaText = footerCta?.querySelector("span");
+
+const syncHeroSubheadingWidth = () => {
+  if (!heroTitle || !heroSubheading) return;
+  const titleRect = heroTitle.getBoundingClientRect();
+  if (titleRect.width > 0) {
+    heroSubheading.style.setProperty("--hero-title-width", `${titleRect.width * 1.2}px`);
+  }
+
+  const visualRect = heroVisual?.getBoundingClientRect();
+  const imageWidth = heroImage?.naturalWidth;
+  const imageHeight = heroImage?.naturalHeight;
+  if (!visualRect || !imageWidth || !imageHeight || !titleRect.height) return;
+
+  const imageRatio = imageWidth / imageHeight;
+  const fittedHeight = Math.min(
+    titleRect.height * 2,
+    imageHeight,
+    visualRect.height,
+    visualRect.width / imageRatio
+  );
+  if (fittedHeight > 0) {
+    heroImageContainer.style.setProperty("--hero-image-height", `${fittedHeight}px`);
+    heroImageContainer.style.setProperty("--hero-image-width", `${fittedHeight * imageRatio}px`);
+  }
+};
+
+if (heroTitle && heroSubheading) {
+  if ("ResizeObserver" in window) {
+    const heroResizeObserver = new ResizeObserver(syncHeroSubheadingWidth);
+    heroResizeObserver.observe(heroTitle);
+    if (heroVisual) heroResizeObserver.observe(heroVisual);
+  } else {
+    window.addEventListener("resize", syncHeroSubheadingWidth, { passive: true });
+  }
+  heroImage?.addEventListener("load", syncHeroSubheadingWidth);
+  syncHeroSubheadingWidth();
+  document.fonts?.ready.then(syncHeroSubheadingWidth);
+}
 
 const contactOverlay = document.querySelector("[data-contact-overlay]");
 const contactPanel = contactOverlay?.querySelector(".contact-panel");
@@ -209,8 +252,35 @@ const chapterSections = ["home", "expertise", "projects", "approach", "innovatio
   .filter(Boolean);
 const dampedScrollMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobileLayoutMedia = window.matchMedia("(max-width: 979px), (max-height: 599px)");
+const topNavigationMedia = window.matchMedia("(max-width: 1320px), (max-height: 599px)");
+const lateralNavigationMedia = window.matchMedia("(min-width: 1321px) and (min-height: 600px)");
 const desktopLayoutMedia = window.matchMedia("(min-width: 980px) and (min-height: 600px)");
 const getFooterTarget = () => mobileLayoutMedia.matches ? footer : footerPlaceholder;
+const initialLocationHash = window.location.hash || "#home";
+
+const syncHeaderHeight = () => {
+  if (!header) return;
+  if (!topNavigationMedia.matches) {
+    document.documentElement.style.removeProperty("--header-height");
+    return;
+  }
+
+  const headerRect = header.getBoundingClientRect();
+  const navContentBottom = [...header.querySelectorAll(".logo-link, .header-chapters, .nav-actions")]
+    .reduce((bottom, element) => Math.max(bottom, element.getBoundingClientRect().bottom), headerRect.bottom);
+  const headerHeight = Math.ceil(Math.max(
+    header.scrollHeight,
+    headerRect.height,
+    navContentBottom - headerRect.top
+  ) + 8);
+  document.documentElement.style.setProperty("--header-height", `${headerHeight}px`);
+};
+
+if (header) {
+  if ("ResizeObserver" in window) new ResizeObserver(syncHeaderHeight).observe(header);
+  window.addEventListener("resize", syncHeaderHeight, { passive: true });
+  syncHeaderHeight();
+}
 let desktopViewportAnchor = null;
 let restoringDesktopViewportAnchor = false;
 let resizeAnchorFrame = null;
@@ -222,7 +292,7 @@ const scrollPositionStorageKey = "kypseleLabsScrollY";
 const navigationType = performance.getEntriesByType("navigation")[0]?.type;
 let reloadScrollPosition = null;
 try {
-  if (navigationType === "reload") {
+  if (navigationType === "reload" && !lateralNavigationMedia.matches) {
     const storedScrollPosition = sessionStorage.getItem(scrollPositionStorageKey);
     if (storedScrollPosition !== null) {
       const parsedScrollPosition = Number(storedScrollPosition);
@@ -331,18 +401,13 @@ const scrollToElement = (
 ) => {
   if (!target) return;
 
-  let targetTop = offset;
-  let current = target;
-
-  while (current) {
-    targetTop += current.offsetTop;
-    current = current.offsetParent;
-  }
-
-  targetTop = Math.max(0, targetTop);
+  if (lenis) lenis.resize?.();
+  const targetTop = Math.max(
+    0,
+    target.getBoundingClientRect().top + window.scrollY + offset
+  );
 
   if (lenis) {
-    lenis.resize?.();
     const distance = Math.abs(targetTop - window.scrollY);
     const navigationDuration = duration ?? Math.min(
       0.7,
@@ -918,7 +983,7 @@ const updateMobileHeader = () => {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const scrollY = Math.max(0, Math.min(window.scrollY, maxScroll));
 
-  if (!mobileLayoutMedia.matches || scrollY <= 0) {
+  if (!topNavigationMedia.matches || scrollY <= 0) {
     mobileHeaderScrollAnchor = scrollY;
     header.classList.remove("is-scroll-hidden");
     return;
@@ -1155,6 +1220,21 @@ const restoreLandingScroll = () => {
   if (landingScrollRestored) return;
   landingScrollRestored = true;
 
+  if (lateralNavigationMedia.matches) {
+    const restoreHashAfterLayout = () => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => navigateToHash(initialLocationHash, true));
+      });
+    };
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(restoreHashAfterLayout, restoreHashAfterLayout);
+    } else {
+      restoreHashAfterLayout();
+    }
+    return;
+  }
+
   if (reloadScrollPosition !== null) {
     requestAnimationFrame(() => {
       if (lenis) {
@@ -1168,7 +1248,7 @@ const restoreLandingScroll = () => {
     return;
   }
 
-  navigateToHash(window.location.hash || "#home", true);
+  navigateToHash(initialLocationHash, true);
 };
 
 const handleMotionPreferenceChange = () => {
@@ -1187,6 +1267,12 @@ mobileLayoutMedia.addEventListener?.(
     setupDampedScroll();
   }
 );
+
+topNavigationMedia.addEventListener?.("change", () => {
+  mobileHeaderScrollAnchor = window.scrollY;
+  header?.classList.remove("is-scroll-hidden");
+  syncHeaderHeight();
+});
 
 window.addEventListener("resize", () => {
   const enteredDesktop = desktopLayoutMedia.matches && !wasDesktopLayout;

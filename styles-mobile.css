@@ -29,8 +29,19 @@ main > .section {
   }
 
 .hero > .section-content.container {
-    width: calc(100% - 2 * var(--page-gutter));
-    margin-inline: auto;
+    position: absolute;
+    top: var(--header-height);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    margin-inline-start: calc(2 * var(--page-gutter));
+    margin-inline-end: calc(2 * var(--page-gutter));
+    display: grid;
+    grid-template-columns: minmax(0, 50vw) minmax(0, 1fr);
+    align-items: stretch;
+    height: calc(100svh - var(--header-height) - var(--hero-bottom-spacing));
+    min-height: 0;
   }
 
 body {
@@ -75,8 +86,10 @@ body {
 /* ===== Mobile hero ===== */
 
 main > .hero {
-    --hero-bottom-spacing: 20svh;
-    padding-block-end: var(--hero-bottom-spacing);
+    --hero-bottom-spacing: 0px;
+    height: 100svh;
+    min-height: 100svh;
+    padding-block: 0;
     background-attachment: scroll;
     background-position: 20% 100%;
     background-size: cover;
@@ -84,17 +97,31 @@ main > .hero {
 
 .hero-content {
     width: 100%;
-    min-height: calc(100svh - var(--section-spacing) - var(--hero-bottom-spacing));
+    height: 100%;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
     padding: 0;
     top: auto;
     z-index: 2;
   }
 
+.hero-visual {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
 .hero-title {
-    font-size: clamp(2.4rem, 11vw, 4.75rem);
+    font-size: clamp(2rem, 7vw, 100px);
     text-align: left;
   }
 
@@ -189,6 +216,7 @@ main > .hero {
     min-height: 270px;
     height: auto;
     padding: 22px clamp(18px, 5vw, 28px);
+    border-radius: 20px;
   }
 
 .innovation-row .innovation-card-copy {
@@ -451,7 +479,7 @@ main > .hero {
 
 .expertise-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 10px;
   height: auto;
 }
 
@@ -600,9 +628,33 @@ main > .hero {
     max-width: 34rem;
   }
 
+  .hero > .section-content.container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .hero-visual {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: calc(2 * var(--page-gutter));
+  }
+
+  .hero-image-container {
+    transform: none;
+  }
+
+  .hero-content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .hero-subheading {
+    width: 100%;
+  }
+
   .expertise-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 10px;
   }
 
   .partner-grid {
@@ -639,10 +691,6 @@ main > .hero {
     flex-wrap: wrap;
     row-gap: 8px;
     overflow: visible;
-  }
-
-.hero-title {
-    font-size: 2rem;
   }
 
 /* ===== Small mobile expertise ===== */
