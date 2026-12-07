@@ -2484,7 +2484,7 @@ main .impact-points {
 .impact-list {
   width: 100%;
   background: var(--impact-bg);
-  border-block: 0;
+  border-block: 1px solid var(--impact-divider);
   overflow: hidden;
 }
 
