@@ -1055,7 +1055,8 @@ const fitFooterCta = () => {
     if (!renderedWidth) return;
 
     footerCtaText.style.fontSize =
-      `${testSize * availableWidth / renderedWidth}px`;
+      `${Math.min(testSize * availableWidth / renderedWidth,
+        mobileLayoutMedia.matches ? Infinity : window.innerHeight * 0.24)}px`;
 
     scheduleScrollEffects();
   });

@@ -276,13 +276,17 @@
         </div>
 
         <div class="footer-bottom">
-          <section class="footer-bottom-panel footer-company-panel" aria-labelledby="footer-company-title">
-            <h2 id="footer-company-title">Kypsele Labs</h2>
-            <address class="footer-company-address">C/ JULIOL 27 AT2<br>08041 BARCELONA  SPAIN</address>
-          </section>
-          <div class="footer-social-column">
-            <section class="footer-bottom-panel footer-social-panel" aria-labelledby="footer-social-title">
-              <h2 id="footer-social-title">Social</h2>
+          <div class="footer-editorial">
+            <p class="footer-positioning">Computational R&amp;D research partner in molecular modelling, AI, bioinformatics and predictive toxicology.</p>
+
+            <div class="footer-details">
+              <address class="footer-company-address">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+                <span>C/ Juliol 27 AT2<br>08041 Barcelona, Spain</span>
+              </address>
               <nav class="footer-social-links" aria-label="Social media">
                 <a href="https://github.com/" aria-label="GitHub">
                   <img class="footer-social-icon" src="icons/github.png" alt="" aria-hidden="true" />
@@ -294,8 +298,27 @@
                   <img class="footer-social-icon" src="icons/acunmedya-x.svg" alt="" aria-hidden="true" />
                 </a>
               </nav>
-            </section>
+            </div>
 
+            <svg class="footer-graphic" viewBox="0 0 260 210" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="footer-dark-plane" x1="0" y1="1" x2="0.85" y2="0">
+                  <stop stop-color="#486e87" />
+                  <stop offset="1" stop-color="#101e29" />
+                </linearGradient>
+                <linearGradient id="footer-light-plane" x1="0" y1="1" x2="1" y2="0">
+                  <stop stop-color="#d0e7f2" />
+                  <stop offset="1" stop-color="#a8d0e4" />
+                </linearGradient>
+              </defs>
+              <path d="M126 0H250L96 210H28Z" fill="url(#footer-dark-plane)" />
+              <path d="M96 210L164 119H235L170 210Z" fill="url(#footer-light-plane)" />
+              <path d="M170 210L235 119V210Z" fill="#162d3d" />
+            </svg>
+          </div>
+
+          <div class="footer-meta">
+            <p class="footer-copyright">&copy; 2026 Kypsele Labs. All rights reserved.</p>
             <div class="footer-legal-links">
               <span>Cookies</span>
               <span class="footer-legal-separator" aria-hidden="true">•</span>
@@ -304,7 +327,8 @@
               <span>Terms of Service</span>
             </div>
           </div>
-          <p class="footer-copyright">&copy; 2026 All rights reserved</p>
+
+          <h2 class="footer-cta"><span>KYPSELE LABS</span></h2>
         </div>
       </div>
     </div>
