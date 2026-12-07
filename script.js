@@ -264,6 +264,7 @@ const chapterSections = ["home", "expertise", "projects", "approach", "innovatio
 const dampedScrollMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobileLayoutMedia = window.matchMedia("(max-width: 979px), (max-height: 599px)");
 const topNavigationMedia = window.matchMedia("(max-width: 1320px), (max-height: 599px)");
+const mediumFooterMedia = window.matchMedia("(min-width: 980px) and (max-width: 1320px) and (min-height: 600px)");
 const lateralNavigationMedia = window.matchMedia("(min-width: 1321px) and (min-height: 600px)");
 const desktopLayoutMedia = window.matchMedia("(min-width: 980px) and (min-height: 600px)");
 const getFooterTarget = () => mobileLayoutMedia.matches ? footer : footerPlaceholder;
@@ -994,7 +995,8 @@ const updateMobileHeader = () => {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const scrollY = Math.max(0, Math.min(window.scrollY, maxScroll));
 
-  if (!topNavigationMedia.matches || scrollY <= 0) {
+  const footerIsActive = document.querySelector('[data-chapter="about"].active');
+  if (!topNavigationMedia.matches || scrollY <= 0 || (mediumFooterMedia.matches && footerIsActive)) {
     mobileHeaderScrollAnchor = scrollY;
     header.classList.remove("is-scroll-hidden");
     return;
@@ -1284,6 +1286,11 @@ topNavigationMedia.addEventListener?.("change", () => {
   mobileHeaderScrollAnchor = window.scrollY;
   header?.classList.remove("is-scroll-hidden");
   syncHeaderHeight();
+});
+
+mediumFooterMedia.addEventListener?.("change", () => {
+  mobileHeaderScrollAnchor = window.scrollY;
+  header?.classList.remove("is-scroll-hidden");
 });
 
 window.addEventListener("resize", () => {

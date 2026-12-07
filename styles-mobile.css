@@ -401,20 +401,22 @@ main > .hero {
   }
 
 .footer-bottom {
+    --footer-row-gap: 24px;
     height: auto;
     min-height: 100dvh;
     grid-template-rows: minmax(auto, 1fr) auto auto;
-    padding: 32px var(--footer-inline-gutter) 16px;
-    gap: 24px;
+    padding: 0 var(--footer-inline-gutter) 16px;
+    gap: 0;
   }
 
   .footer-editorial {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.55fr);
-    gap: 20px;
+    --footer-column-gap: 20px;
+    --footer-positioning-size: clamp(1rem, 2.4vw, 1.35rem);
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.55fr);
   }
 
-  .footer-positioning {
-    font-size: clamp(1rem, 2.4vw, 1.35rem);
+  .footer-copy-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   }
 
   .footer-details {
@@ -423,7 +425,7 @@ main > .hero {
   }
 
   .footer-graphic {
-    height: 160px;
+    height: auto;
     max-height: none;
     margin-top: 0;
   }
@@ -551,12 +553,13 @@ main > .hero {
 
 @media (max-width: 680px) {
   .footer-editorial {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 24px 18px;
+    --footer-column-gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
   }
 
-  .footer-positioning {
-    max-width: 29ch;
+  .footer-copy-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .footer-details {
@@ -692,10 +695,18 @@ main > .hero {
     gap: 28px;
   }
 
+  .footer-copy-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .footer-positioning span::after {
+    display: none;
+  }
+
   .footer-details {
     margin: 0;
     padding: 0;
-    border: 0;
     gap: 14px;
   }
 
@@ -715,7 +726,7 @@ main > .hero {
   }
 
   .contact-panel {
-    grid-template-areas: "main" "aside";
+    grid-template-areas: "main";
     grid-template-columns: minmax(0, 1fr);
     max-height: calc(100dvh - 24px);
     overflow-y: auto;
@@ -736,49 +747,6 @@ main > .hero {
 
   .contact-form {
     gap: 24px;
-  }
-
-  .contact-panel-aside {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 250px;
-    gap: 24px;
-    padding: 20px;
-    border-top: 1px solid var(--cardBorderColor-default);
-    border-right: 0;
-  }
-
-  .contact-panel-tagline {
-    font-size: clamp(1.6rem, 7vw, 2rem);
-  }
-
-  .contact-panel-address {
-    margin-top: 0;
-    font-size: 0.8rem;
-  }
-
-  .contact-panel-address svg {
-    flex-basis: 18px;
-    width: 18px;
-    height: 18px;
-  }
-
-  .contact-panel .contact-panel-email {
-    gap: 7px;
-    margin-top: 12px;
-    font-size: 0.8rem;
-  }
-
-  .contact-panel-email svg {
-    width: 20px;
-    height: 16px;
-    flex-basis: 20px;
-  }
-
-  .contact-panel-email span {
-    min-width: 0;
-    overflow-wrap: anywhere;
   }
 
   .contact-social-links {
@@ -852,7 +820,6 @@ main > .hero {
   p:not(.hero-subheading):not(.subtitle):not(.section-lede):not(.card-subtitle):not(.innovation-card-subtitle):not(.contact-panel-description):not(.footer-copyright):not(.footer-positioning),
   li,
   .expertise-tag,
-  .contact-panel-email,
   .contact-field label,
   .contact-field input,
   .contact-field textarea,
