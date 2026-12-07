@@ -411,7 +411,7 @@ main > .hero {
 
   .footer-editorial {
     --footer-column-gap: 20px;
-    --footer-positioning-size: clamp(1rem, 2.4vw, 1.35rem);
+    --footer-positioning-size: clamp(1.2rem, 3vw, 1.7rem);
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.55fr);
   }
 
@@ -690,8 +690,10 @@ main > .hero {
 
 @media (max-width: 480px) {
   .footer-editorial {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
+    padding-block-end: 44px;
     gap: 28px;
   }
 
@@ -704,10 +706,25 @@ main > .hero {
     display: none;
   }
 
+  .footer-social-links {
+    position: absolute;
+    right: 0;
+    bottom: 12px;
+    left: 0;
+    justify-content: center;
+    margin: 0;
+  }
+
   .footer-details {
     margin: 0;
     padding: 0;
     gap: 14px;
+  }
+
+  .footer-connect-button {
+    justify-self: center;
+    margin-inline-start: 0;
+    margin-block-start: 28px;
   }
 
   .footer-meta {
@@ -810,6 +827,10 @@ main > .hero {
 
 /* ----- Mobile type scale ----- */
 @media (max-width: 979px) {
+  .footer-social-links {
+    font-size: calc(var(--footer-positioning-size) * 1.25);
+  }
+
   .hero-subheading,
   .subtitle,
   .section-lede,

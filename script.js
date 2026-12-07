@@ -264,7 +264,6 @@ const chapterSections = ["home", "expertise", "projects", "approach", "innovatio
 const dampedScrollMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobileLayoutMedia = window.matchMedia("(max-width: 979px), (max-height: 599px)");
 const topNavigationMedia = window.matchMedia("(max-width: 1320px), (max-height: 599px)");
-const mediumFooterMedia = window.matchMedia("(min-width: 980px) and (max-width: 1320px) and (min-height: 600px)");
 const lateralNavigationMedia = window.matchMedia("(min-width: 1321px) and (min-height: 600px)");
 const desktopLayoutMedia = window.matchMedia("(min-width: 980px) and (min-height: 600px)");
 const getFooterTarget = () => mobileLayoutMedia.matches ? footer : footerPlaceholder;
@@ -297,8 +296,6 @@ let desktopViewportAnchor = null;
 let restoringDesktopViewportAnchor = false;
 let resizeAnchorFrame = null;
 let wasDesktopLayout = desktopLayoutMedia.matches;
-
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 const scrollPositionStorageKey = "kypseleLabsScrollY";
 const navigationType = performance.getEntriesByType("navigation")[0]?.type;
@@ -996,7 +993,7 @@ const updateMobileHeader = () => {
   const scrollY = Math.max(0, Math.min(window.scrollY, maxScroll));
 
   const footerIsActive = document.querySelector('[data-chapter="about"].active');
-  if (!topNavigationMedia.matches || scrollY <= 0 || (mediumFooterMedia.matches && footerIsActive)) {
+  if (!topNavigationMedia.matches || scrollY <= 0 || footerIsActive) {
     mobileHeaderScrollAnchor = scrollY;
     header.classList.remove("is-scroll-hidden");
     return;
@@ -1250,15 +1247,13 @@ const restoreLandingScroll = () => {
   }
 
   if (reloadScrollPosition !== null) {
-    requestAnimationFrame(() => {
-      if (lenis) {
-        lenis.resize?.();
-        lenis.scrollTo(reloadScrollPosition, { immediate: true });
-      } else {
-        window.scrollTo({ top: reloadScrollPosition, behavior: "auto" });
-      }
-      scheduleScrollEffects();
-    });
+    lenis?.resize?.();
+    if (lenis) {
+      lenis.scrollTo(reloadScrollPosition, { immediate: true });
+    } else {
+      window.scrollTo({ top: reloadScrollPosition, behavior: "auto" });
+    }
+    scheduleScrollEffects();
     return;
   }
 
@@ -1286,11 +1281,6 @@ topNavigationMedia.addEventListener?.("change", () => {
   mobileHeaderScrollAnchor = window.scrollY;
   header?.classList.remove("is-scroll-hidden");
   syncHeaderHeight();
-});
-
-mediumFooterMedia.addEventListener?.("change", () => {
-  mobileHeaderScrollAnchor = window.scrollY;
-  header?.classList.remove("is-scroll-hidden");
 });
 
 window.addEventListener("resize", () => {
