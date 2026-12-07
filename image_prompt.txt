@@ -3,7 +3,7 @@ Use the attached first image as the absolute visual reference for lighting, expo
 If a second image is supplied, use it as the reference for the subject’s geometry, proportions and spatial relationships.
 Carry the first image’s slate-blue midtones, soft silver highlights and deep navy environment across every subject.
 
-Scientific subject: from second image onwards (if more than two)
+Scientific subject: second image
 
 COMPOSITION AND CAMERA
 
