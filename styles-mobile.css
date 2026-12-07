@@ -9,10 +9,17 @@
     --mobile-section-intro-gap: 32px;
     --mobile-grid-gap: 10px;
     --mobile-card-radius: 10px;
-    --mobileSubtitle-fontSize: 1rem;
-    --sectionSubheading-fontSize: 1rem;
-    --cardTitle-fontSize: 1.375rem;
-    --cardSubtitle-fontSize: 1rem;
+    --heroTitle-fontSize: clamp(40px, 7vw, 64px);
+    --title-fontSize: clamp(32px, 4.5vw, 40px);
+    --featureTitle-fontSize: clamp(24px, 3.5vw, 28px);
+    --cardTitle-fontSize: clamp(20px, 2.8vw, 22px);
+    --sectionSubheading-fontSize: clamp(17px, 2.2vw, 18px);
+    --body-fontSize: 16px;
+    --detail-fontSize: 14px;
+    --chapterLink-fontSize: 13px;
+    --meta-fontSize: 12px;
+    --publicationTitle-fontSize: 18px;
+    --footer-social-icon-size: 28px;
   }
 
 main > .section {
@@ -124,14 +131,12 @@ main > .hero {
   }
 
 .hero-title {
-    font-size: clamp(2rem, 7vw, 100px);
     text-align: left;
   }
 
 .hero-subheading {
     display: block;
     margin: 16px 0 0;
-    font-size: var(--mobileSubtitle-fontSize);
     text-align: left;
   }
 
@@ -158,10 +163,6 @@ main > .hero {
 
 .expertise-layout > .section-intro .expertise-subheading {
     margin: 20px 0 0;
-  }
-
-.expertise-subheading.section-lede {
-    font-size: var(--sectionSubheading-fontSize);
   }
 
 /* ===== Mobile innovation ===== */
@@ -248,12 +249,12 @@ main > .hero {
 
 .innovation-card-subtitle {
     margin-top: 12px;
-    font-size: var(--cardSubtitle-fontSize);
-    line-height: 1.4;
+    font-size: var(--body-fontSize);
+    line-height: var(--subtitle-lineHeight);
   }
 
 .innovation-card-points {
-    font-size: var(--body-fontSize);
+    font-size: var(--detail-fontSize);
   }
 
 .innovation-row h3 {
@@ -358,7 +359,7 @@ main > .hero {
     min-height: 96px;
     flex: none;
     margin: 0 20px;
-    line-height: 1.3;
+    line-height: var(--control-lineHeight);
     color: var(--fgColor-default);
     opacity: 1;
     text-align: left;
@@ -411,7 +412,6 @@ main > .hero {
 
   .footer-editorial {
     --footer-column-gap: 20px;
-    --footer-positioning-size: clamp(1.2rem, 3vw, 1.7rem);
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.55fr);
   }
 
@@ -534,7 +534,7 @@ main > .hero {
 }
 
 .expertise .expertise-item p {
-  font-size: var(--cardSubtitle-fontSize);
+  font-size: var(--body-fontSize);
   margin: 12px 0 20px;
 }
 
@@ -545,8 +545,8 @@ main > .hero {
 }
 
 .expertise-tags .expertise-tag {
-  font-size: 1.1rem;
-  line-height: 1.2;
+  font-size: var(--detail-fontSize);
+    line-height: var(--detail-lineHeight);
 }
 
 }
@@ -640,13 +640,14 @@ main > .hero {
 .header-chapters {
     container-type: inline-size;
     flex-wrap: nowrap;
-    gap: clamp(3px, 1cqi, 12px);
-    justify-content: space-between;
-    overflow: visible;
+    gap: 14px;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
 .header-chapters a {
-    font-size: clamp(0.45rem, 2.8cqi, 0.9rem);
+    font-size: var(--chapterLink-fontSize);
   }
 
 /* ===== Small mobile expertise ===== */
@@ -754,10 +755,6 @@ main > .hero {
     padding: 28px 20px 24px;
   }
 
-  .contact-panel-title {
-    font-size: clamp(1.8rem, 8vw, 2.4rem);
-  }
-
   .contact-panel-form-card {
     margin-top: 20px;
   }
@@ -825,31 +822,8 @@ main > .hero {
 
 }
 
-/* ----- Mobile type scale ----- */
+/* ----- Mobile card widths ----- */
 @media (max-width: 979px) {
-  .footer-social-links {
-    font-size: calc(var(--footer-positioning-size) * 1.25);
-  }
-
-  .hero-subheading,
-  .subtitle,
-  .section-lede,
-  .contact-panel-description {
-    font-size: var(--mobileSubtitle-fontSize);
-  }
-
-  p:not(.hero-subheading):not(.subtitle):not(.section-lede):not(.card-subtitle):not(.innovation-card-subtitle):not(.contact-panel-description):not(.footer-copyright):not(.footer-positioning),
-  li,
-  .expertise-tag,
-  .contact-field label,
-  .contact-field input,
-  .contact-field textarea,
-  .contact-submit,
-  .contact-form-status,
-  .chapter-nav-item {
-    font-size: var(--body-fontSize);
-  }
-
   .expertise-grid > .expertise-item,
   .partner-grid > .innovation-row {
     width: 100%;
