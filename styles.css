@@ -1092,58 +1092,12 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
 }
 
 .footer-content {
-  --footer-inline-gutter: clamp(60px, 3vw, 80px);
+  --footer-inline-gutter: var(--page-gutter);
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  align-items: stretch;
   width: 100%;
-  max-width: 100%;
   height: 100%;
   min-height: 0;
-  padding: clamp(30px, 3vh, 48px) var(--footer-inline-gutter) 0;
-  overflow: visible;
-  border-radius: var(--cardRadius-default);
-  background: transparent;
-  color: #f0f0ec;
-}
-
-.footer-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 110px);
-  min-height: 0;
-  overflow-y: auto;
-  padding-bottom: 0;
-}
-
-.footer-intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-width: 0;
-  max-width: 720px;
-  margin: 0;
-  text-align: left;
-}
-
-.footer-intro h2 {
-  max-width: 13ch;
-  margin: 0;
-  text-align: left;
-}
-
-.footer-description {
-  max-width: 43rem;
-  margin: clamp(24px, 3vw, 42px) 0 0;
-}
-
-.footer-intro .footer-connect-button {
-  margin-top: 24px;
-  padding-inline: 24px;
-  text-transform: uppercase;
 }
 
 .footer-bottom {
@@ -1151,10 +1105,12 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(12px, 2vh, 24px);
-  width: calc(100% + var(--footer-inline-gutter) + var(--footer-inline-gutter));
-  margin-left: calc(0px - var(--footer-inline-gutter));
-  padding: clamp(18px, 3vh, 36px) var(--footer-inline-gutter) clamp(6px, 1vh, 14px);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: clamp(18px, 3vh, 42px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(28px, 6vh, 80px) var(--footer-inline-gutter) clamp(12px, 2.5vh, 32px);
   background: linear-gradient(125deg, #90bbd0 0%, var(--accentColor-default) 100%);
   color: var(--footer-ink);
   overflow: hidden;
@@ -1163,14 +1119,28 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
 .footer-editorial {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.85fr);
-  align-items: start;
-  gap: clamp(20px, 3vw, 56px);
+  align-items: center;
+  gap: clamp(24px, 3vw, 56px);
+  min-height: 0;
+}
+
+@media (min-width: 980px) and (min-height: 600px) {
+  .footer-editorial {
+    padding-inline-end: clamp(80px, 8vw, 150px);
+  }
+
+  .chapter-nav:has([data-chapter="about"].active) {
+    --navItem-fgColor-default: #344e5d;
+    --navItem-fgColor-hover: #0c151d;
+    --navItem-fgColor-active: #0c151d;
+    --fgColor-default: #0c151d;
+  }
 }
 
 .footer-positioning {
   max-width: 29ch;
   margin: 0;
-  font-size: clamp(1.05rem, min(1.6vw, 3vh), 1.65rem);
+  font-size: clamp(1.4rem, min(2.5vw, 4.2vh), 2.7rem);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.2;
@@ -1189,7 +1159,7 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   display: grid;
   align-content: start;
   gap: clamp(16px, 3vh, 30px);
-  margin-top: clamp(18px, 4vh, 42px);
+  margin-top: 0;
   padding-inline-start: clamp(20px, 3vw, 48px);
   border-inline-start: 1px solid rgba(12, 21, 29, 0.65);
   min-width: 0;
@@ -1199,7 +1169,7 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: clamp(0.9rem, 1.05vw, 1.15rem);
+  font-size: clamp(1rem, 1.3vw, 1.4rem);
   font-style: normal;
   font-weight: 500;
   line-height: 1.4;
@@ -1245,13 +1215,34 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   object-fit: contain;
 }
 
+.footer-connect-button {
+  justify-self: start;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 10px 24px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.footer-connect-button:hover,
+.footer-connect-button:focus-visible {
+  background: var(--footer-ink);
+  color: #b6d5e4;
+}
+
 .footer-graphic {
   display: block;
   justify-self: end;
   align-self: stretch;
   width: 100%;
-  height: clamp(105px, 20vh, 220px);
-  margin-top: calc(-1 * clamp(18px, 3vh, 36px));
+  height: 100%;
+  max-height: 48vh;
+  min-height: 0;
   pointer-events: none;
 }
 
@@ -1263,7 +1254,7 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   gap: 8px 20px;
   border-top: 1px solid rgba(12, 21, 29, 0.72);
   padding-top: 10px;
-  font-size: clamp(0.72rem, 0.85vw, 0.9rem);
+  font-size: clamp(0.8rem, 1vw, 1.05rem);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -1287,7 +1278,7 @@ html.is-navigation-scrolling .is-navigation-intermediate > .section-content {
   align-items: center;
   min-width: 0;
   width: 100%;
-  margin: clamp(4px, 1vh, 12px) 0 0;
+  margin: clamp(4px, 2vh, 24px) 0 0;
   padding: 0;
   font-family: var(--logo-fontFamily), sans-serif;
   font-size: clamp(2rem, 12vw, 15rem);
