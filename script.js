@@ -52,12 +52,22 @@ const contactPanel = contactOverlay?.querySelector(".contact-panel");
 const contactCloseButton = contactOverlay?.querySelector(".contact-close");
 const contactForm = contactOverlay?.querySelector("[data-contact-form]");
 const contactStatus = contactOverlay?.querySelector("[data-contact-status]");
+const contactMessage = contactForm?.querySelector('textarea[name="message"]');
 const pageRoots = [
   document.querySelector(".site-layout"),
   document.querySelector(".footer")
 ].filter(Boolean);
 let contactRestoreFocus = null;
 let contactCloseTimer = null;
+
+const resizeContactMessage = () => {
+  if (!contactMessage || !contactOverlay || contactOverlay.hidden) return;
+  contactMessage.style.height = "auto";
+  contactMessage.style.height = `${contactMessage.scrollHeight + 2}px`;
+};
+
+contactMessage?.addEventListener("input", resizeContactMessage);
+window.addEventListener("resize", resizeContactMessage, { passive: true });
 
 const setPageInert = (inert) => {
   pageRoots.forEach((root) => {
@@ -108,6 +118,7 @@ const openContactOverlay = (event) => {
   setBackgroundScrollLocked(true);
   requestAnimationFrame(() => {
     contactOverlay.classList.add("is-open");
+    resizeContactMessage();
     window.setTimeout(() => contactCloseButton?.focus(), 50);
   });
 };
