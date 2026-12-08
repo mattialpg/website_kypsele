@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@200..800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="styles-mobile.css" />
+  <link rel="stylesheet" href="styles.css?v=20261208-9" />
+  <link rel="stylesheet" href="styles-mobile.css?v=20261208-45" />
 </head>
 
 <body>
@@ -27,7 +27,11 @@
             <span class="logo">KYPSELE LABS</span>
           </a>
 
-          <nav class="header-chapters" aria-label="Page sections">
+          <button class="nav-menu-toggle" type="button" aria-label="Toggle section navigation" aria-controls="header-chapters" aria-expanded="false">
+            <span aria-hidden="true"></span>
+          </button>
+
+          <nav class="header-chapters" id="header-chapters" aria-label="Page sections">
             <a class="active" href="#home" data-chapter="home" aria-current="true">Home</a>
             <a href="#expertise" data-chapter="expertise">Expertise</a>
             <a href="#projects" data-chapter="projects">Research</a>
@@ -67,41 +71,53 @@
               <div class="section-layout expertise-layout">
                 <header class="section-intro">
                   <h2 class="expertise-heading section-heading">Interdisciplinary by design</h2>
-                  <p class="expertise-subheading section-lede">We combine complementary disciplines to build integrated computational strategies across molecular, biological and chemical research.</p>
+                  <p class="expertise-subheading section-subtitle">We combine complementary disciplines to build integrated computational strategies across molecular, biological and chemical research.</p>
                 </header>
 
                 <div class="section-body">
                   <div class="expertise-grid">
                     <article class="card expertise-item card--expertise-item">
                       <div class="expertise-media-frame"><img class="expertise-media expertise-media--scatter" src="pictures/web-pillar-01.png" alt="" aria-hidden="true" /></div>
-                      <div class="expertise-item-content">
-                        <div class="expertise-item-copy">
+                      <div class="card-copy expertise-item-content">
+                        <div class="card-heading">
                           <h3 class="card-title">Molecular modelling &amp; simulation</h3>
                           <p class="card-subtitle">Physics-based modelling of molecular interactions, dynamics and mechanisms across biological and material systems.</p>
-                          <ul class="expertise-tags" aria-label="Methods"><li><span class="expertise-tag">Drug discovery</span></li><li><span class="expertise-tag">MD &amp; free energy</span></li><li><span class="expertise-tag">Advanced materials</span></li></ul>
                         </div>
+                        <ul class="card-points" aria-label="Methods">
+                          <li>Drug discovery</li>
+                          <li>MD &amp; free energy</li>
+                          <li>Advanced materials</li>
+                        </ul>
                       </div>
                     </article>
 
                     <article class="card expertise-item card--expertise-item">
                       <div class="expertise-media-frame"><img class="expertise-media expertise-media--matrix" src="pictures/web-pillar-02.png" alt="" aria-hidden="true" /></div>
-                      <div class="expertise-item-content">
-                        <div class="expertise-item-copy">
+                      <div class="card-copy expertise-item-content">
+                        <div class="card-heading">
                           <h3 class="card-title">Cheminformatics &amp; bioinformatics</h3>
                           <p class="card-subtitle">AI and data-driven methods for prediction, prioritisation and integration of complex chemical and biological data.</p>
-                          <ul class="expertise-tags" aria-label="Methods"><li><span class="expertise-tag">QSAR &amp; property prediction</span></li><li><span class="expertise-tag">Biomarker discovery</span></li><li><span class="expertise-tag">Multiomic analysis</span></li></ul>
                         </div>
+                        <ul class="card-points" aria-label="Methods">
+                          <li>QSAR &amp; property prediction</li>
+                          <li>Biomarker discovery</li>
+                          <li>Multiomic analysis</li>
+                        </ul>
                       </div>
                     </article>
 
                     <article class="card expertise-item card--expertise-item">
                       <div class="expertise-media-frame"><img class="expertise-media expertise-media--ring" src="pictures/web-pillar-03.png" alt="" aria-hidden="true" /></div>
-                      <div class="expertise-item-content">
-                        <div class="expertise-item-copy">
+                      <div class="card-copy expertise-item-content">
+                        <div class="card-heading">
                           <h3 class="card-title">Predictive toxicology &amp; safety</h3>
                           <p class="card-subtitle">Predictive modelling to assess human and environmental safety and support safer chemical, product and material design.</p>
-                          <ul class="expertise-tags" aria-label="Methods"><li><span class="expertise-tag">ADMET &amp; toxicology</span></li><li><span class="expertise-tag">Ecotoxicity modelling</span></li><li><span class="expertise-tag">Chemical safety &amp; SSbD</span></li></ul>
                         </div>
+                        <ul class="card-points" aria-label="Methods">
+                          <li>ADMET &amp; toxicology</li>
+                          <li>Ecotoxicity modelling</li>
+                          <li>Chemical safety &amp; SSbD</li>
+                        </ul>
                       </div>
                     </article>
                   </div>
@@ -132,6 +148,7 @@
                       <div class="projects-thumbnails" data-projects-thumbnails role="tablist" aria-label="Publication thumbnails"></div>
                     </div>
                   </div>
+                  <p class="projects-carousel-hint"><em>Click to know more</em></p>
                 </div>
               </div>
             </div>
@@ -143,10 +160,12 @@
                 <h2 id="approach-heading" class="impact-visually-hidden">Beyond prediction</h2>
                 <div class="impact-list">
                   <article class="impact-row" aria-labelledby="impact-accelerate-discovery">
-                    <div class="impact-copy">
-                      <h3 id="impact-accelerate-discovery" class="impact-title">Accelerate discovery</h3>
-                      <p class="impact-description">Prioritise promising hypotheses through simulation, modelling and data analysis.</p>
-                      <ul class="impact-points">
+                    <div class="card card--embedded card-copy impact-copy">
+                      <div class="card-heading">
+                        <h3 id="impact-accelerate-discovery" class="card-title">Accelerate discovery</h3>
+                        <p class="card-subtitle">Prioritise promising hypotheses through simulation, modelling and data analysis.</p>
+                      </div>
+                      <ul class="card-points">
                         <li>Prioritise candidates and hypotheses</li>
                         <li>Design more informative experiments</li>
                         <li>Allocate time and resources more effectively</li>
@@ -158,10 +177,12 @@
                   </article>
 
                   <article class="impact-row impact-row--reverse" aria-labelledby="impact-reduce-uncertainty">
-                    <div class="impact-copy">
-                      <h3 id="impact-reduce-uncertainty" class="impact-title">Reduce uncertainty</h3>
-                      <p class="impact-description">Predict molecular behaviour and liabilities to make clearer decisions.</p>
-                      <ul class="impact-points">
+                    <div class="card card--embedded card-copy impact-copy">
+                      <div class="card-heading">
+                        <h3 id="impact-reduce-uncertainty" class="card-title">Reduce uncertainty</h3>
+                        <p class="card-subtitle">Predict molecular behaviour and liabilities to make clearer decisions.</p>
+                      </div>
+                      <ul class="card-points">
                         <li>Predict biological activity and key properties</li>
                         <li>Identify and mitigate potential liabilities early</li>
                         <li>Quantify risk and confidence to guide next steps</li>
@@ -173,10 +194,12 @@
                   </article>
 
                   <article class="impact-row" aria-labelledby="impact-reveal-new-knowledge">
-                    <div class="impact-copy">
-                      <h3 id="impact-reveal-new-knowledge" class="impact-title">Reveal new knowledge</h3>
-                      <p class="impact-description">Reveal mechanisms and structure-property relationships that guide future R&amp;D.</p>
-                      <ul class="impact-points">
+                    <div class="card card--embedded card-copy impact-copy">
+                      <div class="card-heading">
+                        <h3 id="impact-reveal-new-knowledge" class="card-title">Reveal new knowledge</h3>
+                        <p class="card-subtitle">Reveal mechanisms and structure-property relationships that guide future R&amp;D.</p>
+                      </div>
+                      <ul class="card-points">
                         <li>Elucidate mechanisms and causal drivers</li>
                         <li>Discover new structure-property relationships</li>
                         <li>Generate transferable principles for future design</li>
@@ -196,17 +219,18 @@
               <div class="section-layout innovation-layout">
                 <header class="section-intro innovation-intro">
                   <h2 class="innovation-heading section-heading">How can we work together?</h2>
-                  <p class="innovation-subheading section-lede">Collaborative computational expertise for complex scientific challenges.</p>
+                  <p class="innovation-subheading section-subtitle">Collaborative computational expertise for complex scientific challenges.</p>
                 </header>
 
                 <div class="partner-grid">
-                  <article class="card innovation-row innovation-row--academia">
+                  <article class="innovation-row innovation-row--academia">
                     <img class="innovation-card-art" src="images-media/set-01-07.png" alt="" aria-hidden="true" />
-                    <div class="innovation-card-copy">
-                        <h3 class="innovation-card-title">Academia</h3>
-                        <p class="innovation-card-subtitle">Collaborative research partner</p>
-                        <span class="innovation-card-divider" aria-hidden="true"></span>
-                        <ul class="innovation-card-points">
+                    <div class="card card--embedded card-copy innovation-card-copy">
+                        <div class="card-heading">
+                          <h3 class="card-title">Academia</h3>
+                          <p class="card-subtitle">Collaborative research partner</p>
+                        </div>
+                        <ul class="card-points">
                           <li>Mechanistic studies</li>
                           <li>Method development</li>
                           <li>Publications</li>
@@ -214,13 +238,14 @@
                     </div>
                   </article>
 
-                  <article class="card innovation-row innovation-row--industry">
+                  <article class="innovation-row innovation-row--industry">
                     <img class="innovation-card-art" src="pictures/Nanotube.png" alt="" aria-hidden="true" />
-                    <div class="innovation-card-copy">
-                        <h3 class="innovation-card-title">Industry</h3>
-                        <p class="innovation-card-subtitle">Specialised computational<br>R&amp;D provider</p>
-                        <span class="innovation-card-divider" aria-hidden="true"></span>
-                        <ul class="innovation-card-points">
+                    <div class="card card--embedded card-copy innovation-card-copy">
+                        <div class="card-heading">
+                          <h3 class="card-title">Industry</h3>
+                          <p class="card-subtitle">Specialised computational R&amp;D provider</p>
+                        </div>
+                        <ul class="card-points">
                           <li>Discovery support</li>
                           <li>Optimisation and safety</li>
                           <li>Decision insight</li>
@@ -228,13 +253,14 @@
                     </div>
                   </article>
 
-                  <article class="card innovation-row innovation-row--consortia">
+                  <article class="innovation-row innovation-row--consortia">
                     <img class="innovation-card-art" src="pictures/innov-01.png" alt="" aria-hidden="true" />
-                    <div class="innovation-card-copy">
-                        <h3 class="innovation-card-title">Research consortia</h3>
-                        <p class="innovation-card-subtitle">Integrated computational partner</p>
-                        <span class="innovation-card-divider" aria-hidden="true"></span>
-                        <ul class="innovation-card-points">
+                    <div class="card card--embedded card-copy innovation-card-copy">
+                        <div class="card-heading">
+                          <h3 class="card-title">Research consortia</h3>
+                          <p class="card-subtitle">Integrated computational partner</p>
+                        </div>
+                        <ul class="card-points">
                           <li>Computational work packages</li>
                           <li>Cross-disciplinary integration</li>
                           <li>European projects</li>
@@ -267,7 +293,7 @@
   <footer class="footer" id="about">
     <div class="footer-stage">
       <div class="footer-content">
-        <div class="footer-bottom">
+        <section class="footer-bottom" aria-label="Contact and site information">
           <div class="footer-editorial">
             <div class="footer-left">
               <div class="footer-copy-grid">
@@ -304,6 +330,25 @@
                 </div>
               </div>
               <button class="footer-connect-button" type="button" data-contact-open aria-haspopup="dialog">Get in touch</button>
+              <div class="footer-inline-contact">
+                <p class="footer-form-recipient">To: <a href="mailto:hello@kypselelabs.com">hello@kypselelabs.com</a></p>
+                <form class="contact-form footer-contact-form" data-contact-form action="mailto:hello@kypselelabs.com" method="post" enctype="text/plain" aria-label="Contact Kypsele Labs">
+                  <div class="contact-field">
+                    <label for="footer-contact-name">Your name</label>
+                    <input id="footer-contact-name" name="name" autocomplete="name" required placeholder="Your name" />
+                  </div>
+                  <div class="contact-field">
+                    <label for="footer-contact-email">Your email</label>
+                    <input id="footer-contact-email" name="email" type="email" autocomplete="email" required placeholder="Your email" />
+                  </div>
+                  <div class="contact-field footer-message-field">
+                    <label for="footer-contact-message">Your message</label>
+                    <textarea id="footer-contact-message" name="message" rows="7" required placeholder="Your message"></textarea>
+                  </div>
+                  <button class="contact-submit" type="submit">Send message</button>
+                  <p class="contact-form-status" data-contact-status aria-live="polite"></p>
+                </form>
+              </div>
             </div>
 
             <svg class="footer-graphic" viewBox="0 0 260 210" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -323,9 +368,10 @@
             </svg>
           </div>
 
-          <h2 class="footer-cta"><span>KYPSELE LABS</span></h2>
+          <h2 class="footer-cta"><img src="assets/images/footer-wordmark.svg" width="6507" height="870" alt="Kypsele Labs" /></h2>
 
           <div class="footer-meta">
+            <p class="footer-local-time section-subtitle">Barcelona <time data-footer-time></time></p>
             <p class="footer-copyright">&copy; 2026 Kypsele Labs. All rights reserved.</p>
             <div class="footer-legal-links">
               <span>Cookies</span>
@@ -334,9 +380,20 @@
               <span class="footer-legal-separator" aria-hidden="true">•</span>
               <span>Terms of Service</span>
             </div>
+            <nav class="footer-social-links footer-meta-social" aria-label="Social media">
+              <a href="https://github.com/" aria-label="GitHub">
+                <img class="footer-social-icon" src="icons/github.png" alt="" />
+              </a>
+              <a href="https://www.linkedin.com/" aria-label="LinkedIn">
+                <img class="footer-social-icon" src="icons/acunmedya-linkedin.svg" alt="" />
+              </a>
+              <a href="https://x.com/" aria-label="X">
+                <img class="footer-social-icon" src="icons/acunmedya-x.svg" alt="" />
+              </a>
+            </nav>
           </div>
 
-        </div>
+        </section>
       </div>
     </div>
   </footer>
@@ -352,7 +409,7 @@
         <p class="contact-panel-description subtitle" id="contact-dialog-description"><a href="mailto:hello@kypselelabs.com">hello@kypselelabs.com</a></p>
 
         <div class="contact-panel-form-card">
-          <form class="contact-form" data-contact-form>
+          <form class="contact-form" data-contact-form action="mailto:hello@kypselelabs.com" method="post" enctype="text/plain">
             <div class="contact-field">
               <label for="contact-name">Name</label>
               <input id="contact-name" name="name" type="text" autocomplete="name" required placeholder="Your name" />
@@ -391,6 +448,6 @@
   </div>
 
   <script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js" defer></script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=20261208-9" defer></script>
 </body>
 </html>

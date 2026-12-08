@@ -1,4 +1,6 @@
 const header = document.getElementById("header");
+const headerChapters = document.getElementById("header-chapters");
+const navMenuToggle = header?.querySelector(".nav-menu-toggle");
 const heroTitle = document.querySelector(".hero-title");
 const heroSubheading = document.querySelector(".hero-subheading");
 const heroVisual = document.querySelector(".hero-visual");
@@ -6,8 +8,6 @@ const heroImageContainer = heroVisual?.querySelector(".hero-image-container");
 const heroImage = heroImageContainer?.querySelector(".hero-fg");
 const footer = document.getElementById("about");
 const footerPlaceholder = document.querySelector(".footer-placeholder");
-const footerCta = document.querySelector(".footer-cta");
-const footerCtaText = footerCta?.querySelector("span");
 
 const syncHeroSubheadingWidth = () => {
   if (!heroTitle || !heroSubheading) return;
@@ -51,7 +51,6 @@ const contactOverlay = document.querySelector("[data-contact-overlay]");
 const contactPanel = contactOverlay?.querySelector(".contact-panel");
 const contactCloseButton = contactOverlay?.querySelector(".contact-close");
 const contactForm = contactOverlay?.querySelector("[data-contact-form]");
-const contactStatus = contactOverlay?.querySelector("[data-contact-status]");
 const contactMessage = contactForm?.querySelector('textarea[name="message"]');
 const pageRoots = [
   document.querySelector(".site-layout"),
@@ -162,12 +161,12 @@ document.addEventListener("keydown", (event) => {
 
 const MAILTO_URL_LIMIT = 1800;
 
-const buildContactMailto = (name, email, message) => {
+const buildContactMailto = (mailto, name, email, message) => {
   const subject = encodeURIComponent("Website enquiry");
   const shortenedNote = "\n\n[Message shortened to fit an email link. The rest is still in the form.]";
   const hrefFor = (text) => {
     const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${text}`);
-    return `mailto:hello@kypselelabs.com?subject=${subject}&body=${body}`;
+    return `${mailto}?subject=${subject}&body=${body}`;
   };
 
   if (hrefFor(message).length <= MAILTO_URL_LIMIT) {
@@ -188,24 +187,48 @@ const buildContactMailto = (name, email, message) => {
   };
 };
 
-contactForm?.addEventListener("submit", (event) => {
+const submitContactForm = (event) => {
   event.preventDefault();
-  if (!contactForm.reportValidity()) return;
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
 
-  const formData = new FormData(contactForm);
+  const formData = new FormData(form);
   const { href, shortened } = buildContactMailto(
+    form.action,
     String(formData.get("name") || "").trim(),
     String(formData.get("email") || "").trim(),
     String(formData.get("message") || "").trim()
   );
 
+  const contactStatus = form.querySelector("[data-contact-status]");
   if (contactStatus) {
     contactStatus.textContent = shortened
-      ? "Your email app should open with a shortened message. If it does not, write to hello@kypselelabs.com."
-      : "Your email app should open with this message. If it does not, write to hello@kypselelabs.com.";
+      ? "Your email app should open with a shortened draft. The full message is still here."
+      : "Your email app should open with a draft ready to send.";
   }
   window.location.href = href;
+};
+
+document.querySelectorAll("[data-contact-form]").forEach((form) => {
+  form.addEventListener("submit", submitContactForm);
 });
+
+const footerTime = document.querySelector("[data-footer-time]");
+if (footerTime) {
+  const barcelonaTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Madrid",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  });
+  const updateFooterTime = () => {
+    const now = new Date();
+    footerTime.dateTime = now.toISOString();
+    footerTime.textContent = barcelonaTime.format(now);
+    window.setTimeout(updateFooterTime, 60000 - now.getTime() % 60000);
+  };
+  updateFooterTime();
+}
 
 const chapterNavItems = [...document.querySelectorAll("[data-chapter]")];
 const sectionRevealConfig = {
@@ -263,6 +286,10 @@ const chapterSections = ["home", "expertise", "projects", "approach", "innovatio
   .filter(Boolean);
 const dampedScrollMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobileLayoutMedia = window.matchMedia("(max-width: 979px), (max-height: 599px)");
+const smallMobileNavigationMedia = window.matchMedia("(max-width: 480px)");
+const isPinchZoomed = () => Boolean(
+  window.visualViewport && Math.abs(window.visualViewport.scale - 1) > 0.01
+);
 const topNavigationMedia = window.matchMedia("(max-width: 1320px), (max-height: 599px)");
 const lateralNavigationMedia = window.matchMedia("(min-width: 1321px) and (min-height: 600px)");
 const desktopLayoutMedia = window.matchMedia("(min-width: 980px) and (min-height: 600px)");
@@ -273,29 +300,34 @@ const syncHeaderHeight = () => {
   if (!header) return;
   if (!topNavigationMedia.matches) {
     document.documentElement.style.removeProperty("--header-height");
+    document.documentElement.style.removeProperty("--header-actual-height");
     return;
   }
 
   const headerRect = header.getBoundingClientRect();
   const navContentBottom = [...header.querySelectorAll(".logo-link, .header-chapters, .nav-actions")]
     .reduce((bottom, element) => Math.max(bottom, element.getBoundingClientRect().bottom), headerRect.bottom);
-  const headerHeight = Math.ceil(Math.max(
+  const actualHeaderHeight = headerRect.height;
+  const reservedHeaderHeight = Math.ceil(Math.max(
     header.scrollHeight,
     headerRect.height,
     navContentBottom - headerRect.top
   ) + 8);
-  document.documentElement.style.setProperty("--header-height", `${headerHeight}px`);
+  document.documentElement.style.setProperty("--header-actual-height", `${actualHeaderHeight}px`);
+  document.documentElement.style.setProperty("--header-height", `${reservedHeaderHeight}px`);
 };
 
 if (header) {
   if ("ResizeObserver" in window) new ResizeObserver(syncHeaderHeight).observe(header);
-  window.addEventListener("resize", syncHeaderHeight, { passive: true });
   syncHeaderHeight();
 }
-let desktopViewportAnchor = null;
-let restoringDesktopViewportAnchor = false;
-let resizeAnchorFrame = null;
-let wasDesktopLayout = desktopLayoutMedia.matches;
+let viewportAnchor = null;
+let layoutWidth = window.innerWidth;
+let layoutHeight = window.innerHeight;
+let usesTopNavigation = topNavigationMedia.matches;
+let viewportResize = null;
+let landingScrollPending = true;
+let landingScrollScheduled = false;
 
 const scrollPositionStorageKey = "kypseleLabsScrollY";
 const navigationType = performance.getEntriesByType("navigation")[0]?.type;
@@ -326,9 +358,9 @@ window.addEventListener("pagehide", () => {
 let lenis = null;
 let nativeScrollEnabled = false;
 let scrollFrame = null;
-let footerCtaFitFrame = null;
 let navigationRequestToken = 0;
 let navigationTargetSection = null;
+let navigationDestination = null;
 let navigationCompletionTimer = null;
 
 const clearNavigationIntermediateSections = () => {
@@ -367,6 +399,11 @@ const setActiveChapter = (activeId) => {
 };
 
 const updateActiveChapter = () => {
+  if (
+    landingScrollPending || viewportResize ||
+    layoutWidth !== window.innerWidth || layoutHeight !== window.innerHeight
+  ) return;
+
   const viewportCenter = window.innerHeight / 2;
   const footerTarget = getFooterTarget();
   const targets = [...chapterSections, footerTarget].filter(Boolean);
@@ -377,20 +414,16 @@ const updateActiveChapter = () => {
 
   if (!activeTarget) return;
 
-  if (
-    desktopLayoutMedia.matches &&
-    !restoringDesktopViewportAnchor &&
-    chapterSections.includes(activeTarget)
-  ) {
-    const rect = activeTarget.getBoundingClientRect();
-    desktopViewportAnchor = {
-      id: activeTarget.id,
-      progress: (viewportCenter - rect.top) / rect.height,
-      scrollY: window.scrollY
+  const activeId = activeTarget === footerTarget ? "about" : activeTarget.id;
+  const rect = activeTarget.getBoundingClientRect();
+  if (rect.height > 0) {
+    viewportAnchor = {
+      id: activeId,
+      inset: Math.max(0, rect.top),
+      progress: Math.max(0, -rect.top) / rect.height
     };
   }
 
-  const activeId = activeTarget === footerTarget ? "about" : activeTarget.id;
   setActiveChapter(activeId);
 
   if (
@@ -574,12 +607,19 @@ const createProjectsSlide = (item, index) => {
   slide.setAttribute("aria-roledescription", "slide");
   slide.setAttribute("aria-label", `Slide ${index + 1} of ${carouselItems.length}: ${item.title}`);
 
+  const cardLink = document.createElement("a");
+  cardLink.className = "projects-slide-link";
+  cardLink.href = item.doi;
+  cardLink.target = "_blank";
+  cardLink.rel = "noopener noreferrer";
+  cardLink.setAttribute("aria-label", `Open publication: ${item.title}`);
+
   const bar = document.createElement("div");
   bar.className = "projects-slide-bar";
   bar.setAttribute("aria-hidden", "true");
 
   const title = document.createElement("a");
-  title.className = "projects-slide-title";
+  title.className = "card-title projects-slide-title";
   title.href = item.doi;
   title.target = "_blank";
   title.rel = "noopener noreferrer";
@@ -596,6 +636,7 @@ const createProjectsSlide = (item, index) => {
     imageFrame.append(image);
   }
 
+  slide.append(cardLink);
   slide.append(imageFrame);
   slide.append(bar);
   slide.append(title);
@@ -988,9 +1029,16 @@ let mobileHeaderScrollAnchor = 0;
 
 const updateMobileHeader = () => {
   if (!header) return;
+  if (isPinchZoomed()) return;
 
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const scrollY = Math.max(0, Math.min(window.scrollY, maxScroll));
+
+  if (header.classList.contains("is-menu-open")) {
+    mobileHeaderScrollAnchor = scrollY;
+    header.classList.remove("is-scroll-hidden");
+    return;
+  }
 
   const footerIsActive = document.querySelector('[data-chapter="about"].active');
   if (!topNavigationMedia.matches || scrollY <= 0 || footerIsActive) {
@@ -1028,63 +1076,18 @@ function scheduleScrollEffects() {
   scrollFrame = requestAnimationFrame(renderScrollEffects);
 }
 
-const fitFooterCta = () => {
-  if (!footerCta || !footerCtaText) return;
-
-  if (footerCtaFitFrame !== null) cancelAnimationFrame(footerCtaFitFrame);
-
-  footerCtaFitFrame = requestAnimationFrame(() => {
-    footerCtaFitFrame = null;
-
-    const ctaStyle = getComputedStyle(footerCta);
-    const horizontalPadding =
-      Number.parseFloat(ctaStyle.paddingLeft) +
-      Number.parseFloat(ctaStyle.paddingRight);
-
-    const availableWidth = Math.max(
-      1,
-      footerCta.clientWidth - horizontalPadding
-    );
-
-    const testSize = 100;
-
-    footerCtaText.style.fontSize = `${testSize}px`;
-
-    const renderedWidth = footerCtaText.getBoundingClientRect().width;
-    if (!renderedWidth) return;
-
-    footerCtaText.style.fontSize =
-      `${Math.min(testSize * availableWidth / renderedWidth,
-        mobileLayoutMedia.matches ? Infinity : window.innerHeight * 0.24)}px`;
-
-    scheduleScrollEffects();
-  });
-};
-
-if (footerCta && "ResizeObserver" in window) {
-  new ResizeObserver(fitFooterCta).observe(footerCta);
-}
-
 if (document.fonts) {
   Promise.all([
     document.fonts.ready,
     document.fonts.load('600 100px "Manrope"'),
     document.fonts.load('400 100px "Inter"'),
-    document.fonts.load(
-      '800 100px "Outfit"',
-      footerCtaText?.textContent || "KYPSELE LABS"
-    )
-  ])
-    .then(() => {
-      fitFooterCta();
-      document.documentElement.classList.remove("fonts-pending");
-    })
-    .catch(() => {
-      fitFooterCta();
-      document.documentElement.classList.remove("fonts-pending");
-    });
+    document.fonts.load('800 1rem "Outfit"', "KYPSELE LABS PREDICT DISCOVER DESIGN")
+  ]).then(showPage, showPage);
 } else {
-  fitFooterCta();
+  showPage();
+}
+
+function showPage() {
   document.documentElement.classList.remove("fonts-pending");
 }
 
@@ -1141,12 +1144,20 @@ const resolveHashTarget = (href) => {
   catch { return null; }
 };
 
+const cancelScrollRestoration = () => {
+  landingScrollPending = false;
+  if (!viewportResize) return;
+  viewportResize.anchor = null;
+  viewportResize.destination = null;
+};
+
 const navigateToHash = (href, immediate = false, updateHistory = false) => {
   if (!href || href === "#") return;
   immediate ||= dampedScrollMedia.matches;
 
   const target = resolveHashTarget(href);
   if (!target) return;
+  cancelScrollRestoration();
 
   const activeId = href === "#about"
     ? "about"
@@ -1169,12 +1180,15 @@ const navigateToHash = (href, immediate = false, updateHistory = false) => {
     document.documentElement.classList.remove("is-navigation-scrolling");
     clearNavigationIntermediateSections();
     navigationTargetSection = null;
+    navigationDestination = null;
     scheduleScrollEffects();
   };
 
   navigationTargetSection = targetSection && sectionRevealRecords.has(targetSection)
     ? targetSection
     : null;
+  navigationDestination = immediate ? null : href;
+  if (viewportResize) viewportResize.destination = href;
   markNavigationIntermediateSections(targetSection);
 
   if (!immediate) {
@@ -1201,6 +1215,43 @@ const navigateToHash = (href, immediate = false, updateHistory = false) => {
   }
 };
 
+const setMobileChapterMenuOpen = (open) => {
+  if (!header || !navMenuToggle) return;
+
+  header.classList.toggle("is-menu-open", open);
+  navMenuToggle.setAttribute("aria-expanded", String(open));
+  if (open) header.classList.remove("is-scroll-hidden");
+};
+
+navMenuToggle?.addEventListener("click", () => {
+  setMobileChapterMenuOpen(navMenuToggle.getAttribute("aria-expanded") !== "true");
+});
+
+headerChapters?.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener("click", () => setMobileChapterMenuOpen(false));
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (
+    smallMobileNavigationMedia.matches &&
+    header?.classList.contains("is-menu-open") &&
+    !header.contains(event.target)
+  ) {
+    setMobileChapterMenuOpen(false);
+  }
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && header?.classList.contains("is-menu-open")) {
+    setMobileChapterMenuOpen(false);
+    navMenuToggle?.focus();
+  }
+});
+
+smallMobileNavigationMedia.addEventListener?.("change", (event) => {
+  if (!event.matches) setMobileChapterMenuOpen(false);
+});
+
 document.querySelectorAll('a[href^="#"]').forEach((link) => {
   link.addEventListener("click", (event) => {
     const href = link.getAttribute("href");
@@ -1226,38 +1277,37 @@ window.addEventListener("popstate", () => {
   });
 });
 
-let landingScrollRestored = false;
+const scrollImmediately = (top) => {
+  if (lenis) lenis.scrollTo(top, { immediate: true });
+  else window.scrollTo({ top, behavior: "instant" });
+};
+
 const restoreLandingScroll = () => {
-  if (landingScrollRestored) return;
-  landingScrollRestored = true;
+  if (!landingScrollPending || landingScrollScheduled) return;
+  landingScrollScheduled = true;
 
-  if (lateralNavigationMedia.matches) {
-    const restoreHashAfterLayout = () => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => navigateToHash(initialLocationHash, true));
-      });
-    };
-
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(restoreHashAfterLayout, restoreHashAfterLayout);
-    } else {
-      restoreHashAfterLayout();
+  const restore = () => {
+    if (!landingScrollPending) return;
+    landingScrollPending = false;
+    if (reloadScrollPosition !== null) {
+      lenis?.resize();
+      scrollImmediately(reloadScrollPosition);
+      scheduleScrollEffects();
+      return;
     }
-    return;
-  }
-
-  if (reloadScrollPosition !== null) {
-    lenis?.resize?.();
-    if (lenis) {
-      lenis.scrollTo(reloadScrollPosition, { immediate: true });
-    } else {
-      window.scrollTo({ top: reloadScrollPosition, behavior: "auto" });
+    if (initialLocationHash !== "#home" || window.scrollY <= 1) {
+      navigateToHash(initialLocationHash, true);
     }
     scheduleScrollEffects();
-    return;
-  }
+  };
 
-  navigateToHash(initialLocationHash, true);
+  if (lateralNavigationMedia.matches) {
+    const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restore));
+    if (document.fonts?.ready) document.fonts.ready.then(afterLayout, afterLayout);
+    else afterLayout();
+  } else {
+    restore();
+  }
 };
 
 const handleMotionPreferenceChange = () => {
@@ -1270,74 +1320,87 @@ dampedScrollMedia.addEventListener?.(
   handleMotionPreferenceChange
 );
 
-mobileLayoutMedia.addEventListener?.(
-  "change",
-  () => {
-    setupDampedScroll();
-  }
-);
-
-topNavigationMedia.addEventListener?.("change", () => {
-  mobileHeaderScrollAnchor = window.scrollY;
-  header?.classList.remove("is-scroll-hidden");
+const updateViewportLayout = () => {
+  setupDampedScroll();
   syncHeaderHeight();
-});
+  lenis?.resize();
 
-window.addEventListener("resize", () => {
-  const enteredDesktop = desktopLayoutMedia.matches && !wasDesktopLayout;
-  wasDesktopLayout = desktopLayoutMedia.matches;
-  const viewportCenter = window.innerHeight / 2;
-  const currentSection = chapterSections.find((section) => {
-    const rect = section.getBoundingClientRect();
-    return rect.top <= viewportCenter && rect.bottom >= viewportCenter;
-  });
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const clampedByResize = window.scrollY >= maxScroll - 1 &&
-    desktopViewportAnchor?.scrollY > window.scrollY + 1;
-  const anchor = desktopLayoutMedia.matches &&
-    (enteredDesktop ||
-      currentSection?.id === desktopViewportAnchor?.id ||
-      Math.abs(window.scrollY - desktopViewportAnchor?.scrollY) <= 1 ||
-      clampedByResize)
-    ? desktopViewportAnchor
-    : null;
-  const scrollAtResize = window.scrollY;
-  if (resizeAnchorFrame !== null) {
-    cancelAnimationFrame(resizeAnchorFrame);
-    resizeAnchorFrame = null;
+  if (usesTopNavigation !== topNavigationMedia.matches) {
+    usesTopNavigation = topNavigationMedia.matches;
+    header?.classList.remove("is-scroll-hidden");
   }
+};
 
-  lenis?.resize?.();
-  fitFooterCta();
+const keepViewportPosition = ({ destination, anchor }) => {
+  const href = destination || (anchor && `#${anchor.id}`);
+  const target = href && resolveHashTarget(href);
+  if (!target) return;
+
+  const rect = target.getBoundingClientRect();
+  const viewportCenter = window.innerHeight / 2;
+  const depth = destination ? 0 : Math.min(anchor.progress * rect.height, Math.max(0, rect.height - viewportCenter));
+  const inset = destination ? 0 : Math.min(anchor.inset, Math.max(0, viewportCenter - 1));
+  scrollImmediately(Math.max(0, window.scrollY + rect.top + depth - inset));
+};
+
+const finishViewportResize = (resize) => {
+  if (viewportResize !== resize) return;
+  viewportResize = null;
+  layoutWidth = window.innerWidth;
+  layoutHeight = window.innerHeight;
   updateProjectsState(activeProjectsIndex, "none");
 
-  if (anchor) {
-    restoringDesktopViewportAnchor = true;
-    resizeAnchorFrame = requestAnimationFrame(() => {
-      resizeAnchorFrame = null;
-      if (Math.abs(window.scrollY - scrollAtResize) > 1) {
-        restoringDesktopViewportAnchor = false;
-        scheduleScrollEffects();
-        return;
-      }
-      const section = document.getElementById(anchor.id);
-      if (section) {
-        const rect = section.getBoundingClientRect();
-        const desiredTop = window.innerHeight / 2 - rect.height * anchor.progress;
-        const targetScroll = Math.max(0, window.scrollY + rect.top - desiredTop);
+  if (resize.destination) navigateToHash(resize.destination, true);
+  else keepViewportPosition(resize);
 
-        if (lenis) lenis.scrollTo(targetScroll, { immediate: true });
-        else window.scrollTo(0, targetScroll);
-      }
+  mobileHeaderScrollAnchor = window.scrollY;
+  scheduleScrollEffects();
+};
 
-      restoringDesktopViewportAnchor = false;
-      scheduleScrollEffects();
-    });
-  } else {
-    restoringDesktopViewportAnchor = false;
-    scheduleScrollEffects();
+window.addEventListener("resize", () => {
+  if (isPinchZoomed()) {
+    window.clearTimeout(viewportResize?.timer);
+    viewportResize = null;
+    return;
   }
-});
+
+  if (mobileLayoutMedia.matches && window.innerWidth === layoutWidth) {
+    window.clearTimeout(viewportResize?.timer);
+    viewportResize = null;
+    updateViewportLayout();
+    layoutWidth = window.innerWidth;
+    layoutHeight = window.innerHeight;
+    mobileHeaderScrollAnchor = window.scrollY;
+    scheduleScrollEffects();
+    return;
+  }
+
+  // Keep the position from before the resize until the layout settles.
+  const previous = viewportResize;
+  const editingFooter = document.activeElement?.matches(".footer-contact-form input, .footer-contact-form textarea");
+  const position = editingFooter ? null : previous || { anchor: viewportAnchor, destination: navigationDestination };
+  window.clearTimeout(previous?.timer);
+  const resize = {
+    anchor: position?.anchor,
+    destination: position?.destination,
+    timer: window.setTimeout(() => finishViewportResize(resize), 120)
+  };
+  viewportResize = resize;
+  updateViewportLayout();
+  keepViewportPosition(resize);
+  mobileHeaderScrollAnchor = window.scrollY;
+  scheduleScrollEffects();
+}, { passive: true });
+
+window.visualViewport?.addEventListener("resize", () => {
+  if (isPinchZoomed()) return;
+
+  layoutWidth = window.innerWidth;
+  layoutHeight = window.innerHeight;
+  updateViewportLayout();
+  mobileHeaderScrollAnchor = window.scrollY;
+  scheduleScrollEffects();
+}, { passive: true });
 
 window.addEventListener("pageshow", (event) => {
   if (!event.persisted) restoreLandingScroll();
@@ -1351,6 +1414,7 @@ const cancelNavigationScroll = () => {
   window.clearTimeout(navigationCompletionTimer);
   navigationCompletionTimer = null;
   navigationTargetSection = null;
+  navigationDestination = null;
   clearNavigationIntermediateSections();
   document.documentElement.classList.remove("is-navigation-scrolling");
   lenis?.scrollTo(window.scrollY, { immediate: true });
@@ -1363,9 +1427,13 @@ window.addEventListener("wheel", (event) => {
     if (!insidePanel) event.preventDefault();
     return;
   }
+  cancelScrollRestoration();
   cancelNavigationScroll();
 }, { passive: false, capture: true });
-window.addEventListener("touchstart", cancelNavigationScroll, { passive: true });
+window.addEventListener("touchstart", () => {
+  cancelScrollRestoration();
+  cancelNavigationScroll();
+}, { passive: true });
 window.addEventListener("keydown", (event) => {
   const contactOpen = contactOverlay && !contactOverlay.hidden;
   const navigationKeys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
@@ -1384,6 +1452,7 @@ window.addEventListener("keydown", (event) => {
 
   if (!navigationKeys.includes(event.key)) return;
 
+  cancelScrollRestoration();
   cancelNavigationScroll();
 
   if (
